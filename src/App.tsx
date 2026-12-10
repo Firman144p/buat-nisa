@@ -72,7 +72,7 @@ const LETTER_CONFIG = {
     kutipanUtama:
       '“Jujur, aku nggak mau kita lama-lama kayak gini. Aku nyesel banget, aku kecewa sama sikapku sendiri, dan aku pengen kita bisa baikan secepatnya supaya aku bisa langsung nebus semua salahku dan jadi lebih baik buat kamu.”',
     catatanTambahan:
-      'Aku kangen kita yang baik-baik aja, dan aku siap berubah dari sekarang juga.',
+      'Aku kangen kita yang baik-baik aja. Sejujurnya aku nggak bisa hidup kalau nggak ada kamu—tanpa kamu, hatiku beneran bakal ngerasa hampa banget. Aku siap berubah dari sekarang juga.',
   },
 
   // 9. [EDIT DISINI] Bagian 4: Penutup Interaktif
