@@ -1,0 +1,6 @@
+{
+  "name": "Surat Permintaan Maaf",
+  "description": "Sebuah catatan tulus dan penuh penyesalan untukmu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

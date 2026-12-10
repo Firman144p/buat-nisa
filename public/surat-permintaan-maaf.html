@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="id" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Untukmu — Sebuah Pengakuan Kecil</title>
+    <meta name="description" content="Sebuah catatan tulus dan penuh penyesalan untukmu." />
+    <meta name="theme-color" content="#0D0D0F" />
+
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['"Playfair Display"', 'Georgia', 'serif'],
+              sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      html {
+        background-color: #0d0d0f;
+        color: #f3f4f6;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        letter-spacing: 0.005em;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* Animasi fade-in lembut saat di-scroll */
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Drop cap untuk paragraf pembuka */
+      .drop-cap::first-letter {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 2.6rem;
+        line-height: 0.9;
+        float: left;
+        margin-right: 0.75rem;
+        margin-top: 0.25rem;
+        color: #e6c29f;
+      }
+
+      /* Transisi buka/tutup kartu refleksi */
+      .card-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition: grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.28s ease;
+      }
+
+      .card-item.open .card-panel {
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+
+      .card-item.open .chevron-icon {
+        transform: rotate(180deg);
+        color: #d4a373;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .reveal {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="relative min-h-screen w-full bg-[#0D0D0F] text-[#F3F4F6] overflow-x-hidden selection:bg-[#D4A373]/25">
+    <!-- Cahaya latar lembut -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-0 z-0"
+      style="background: radial-gradient(circle at 50% 18%, rgba(212, 163, 115, 0.065) 0%, rgba(13, 13, 15, 0) 58%)"
+    ></div>
+
+    <!-- Garis progres baca di bagian atas -->
+    <div aria-hidden="true" class="fixed top-0 left-0 right-0 z-50 h-[2px] bg-white/[0.04]">
+      <div id="scroll-progress" class="h-full bg-[#D4A373]/75 w-0 transition-[width] duration-150 ease-out"></div>
+    </div>
+
+    <!-- =====================================================================
+         HERO / PEMBUKA (LAYAR PENUH)
+         ===================================================================== -->
+    <header class="relative z-10 min-h-svh flex flex-col justify-center items-center px-6 sm:px-8 py-20">
+      <div class="w-full max-w-[640px] mx-auto text-center flex flex-col items-center">
+        <p class="text-xs sm:text-[13px] font-medium tracking-[0.18em] uppercase text-[#D4A373]/85 mb-8">
+          Buat kamu malam ini
+        </p>
+
+        <!-- [EDIT DISINI] Ganti teks [Nama Pacar] lewat variabel NAMA_PACAR di <script> bagian bawah atau langsung di sini -->
+        <h1 class="font-serif font-normal text-[2rem] sm:text-[2.75rem] leading-[1.28] tracking-[-0.01em] text-[#F3F4F6] text-balance">
+          Untuk <span id="nama-pacar-slot" class="italic text-[#E6C29F]">Kamu</span>, ada yang mau aku akui.
+        </h1>
+
+        <p class="mt-6 text-base sm:text-[17px] leading-[1.75] text-[#9CA3AF] max-w-[46ch]">
+          Aku bikin ini bukan buat cari-cari alasan. Cuma mau jujur aja sama kamu, sebelum kita makin jauh.
+        </p>
+
+        <div class="mt-12 flex flex-col items-center gap-4">
+          <button
+            id="open-letter-btn"
+            type="button"
+            class="inline-flex items-center justify-center gap-3 min-h-[48px] px-7 py-3.5 rounded-xl bg-[#D4A373]/12 border border-[#D4A373]/40 text-[#F3F4F6] text-sm sm:text-[15px] font-medium tracking-wide hover:bg-[#D4A373]/20 hover:border-[#D4A373]/70 active:scale-[0.98] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A373] cursor-pointer whitespace-nowrap"
+          >
+            <span>Buka Surat</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#D4A373]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <polyline points="19 12 12 19 5 12"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         KONTEN UTAMA SURAT
+         ===================================================================== -->
+    <main class="relative z-10 w-full max-w-[640px] mx-auto px-6 sm:px-8 pb-28 sm:pb-36">
+      <div id="surat-awal" class="scroll-mt-12"></div>
+
+      <!-- BAGIAN 1: PENGAKUAN & KEKECEWAAN PADA DIRI SENDIRI -->
+      <!-- [EDIT DISINI] Ubah isi paragraf pengakuan di bawah sesuai kondisimu -->
+      <section class="reveal pt-14 sm:pt-20 pb-20 sm:pb-28">
+        <div class="flex items-center gap-2.5 text-xs tracking-[0.14em] uppercase text-[#9CA3AF]/80 mb-5">
+          <span>01</span><span aria-hidden="true">·</span><span>Pengakuan</span>
+        </div>
+
+        <h2 class="font-serif font-normal text-2xl sm:text-[2rem] leading-[1.35] text-[#F3F4F6] mb-8">
+          Aku sadar, aku belum bisa jadi cowok yang pengertian buat kamu.
+        </h2>
+
+        <div class="space-y-6 text-[15.5px] sm:text-base leading-[1.85] text-[#D1D5DB]">
+          <p class="drop-cap">
+            Belakangan ini aku kepikiran terus sama sikapku sendiri. Pas aku inget-inget lagi, ternyata aku masih sering gagal jadi tempat yang bikin kamu ngerasa nyaman dan dimengerti.
+          </p>
+          <p>
+            Jujur, aku kecewa banget sama diriku sendiri. Harusnya aku bisa lebih sabar, lebih nenangin kamu, dan mau ngelihat semuanya dari posisi kamu. Bukannya malah bikin kamu ngerasa sendirian padahal lagi sama aku.
+          </p>
+          <p>
+            Kamu nggak pantes ngerasa capek sendirian cuma gara-gara aku yang telat mikir dan kurang ngertiin kamu.
+          </p>
+        </div>
+      </section>
+
+      <div class="h-px w-full bg-white/[0.07]" aria-hidden="true"></div>
+
+      <!-- BAGIAN 2: KARTU REFLEKSI INTERAKTIF -->
+      <!-- [EDIT DISINI] Ubah isi dari 3 kartu refleksi di bawah sesuai kebutuhan -->
+      <section class="reveal py-20 sm:py-28">
+        <div class="flex items-center gap-2.5 text-xs tracking-[0.14em] uppercase text-[#9CA3AF]/80 mb-5">
+          <span>02</span><span aria-hidden="true">·</span><span>Hal yang Aku Sadari</span>
+        </div>
+
+        <h2 class="font-serif font-normal text-2xl sm:text-[1.85rem] leading-[1.35] text-[#F3F4F6]">
+          Tiga hal yang akhirnya bikin aku sadar.
+        </h2>
+
+        <p class="mt-3 text-sm sm:text-[15px] leading-[1.7] text-[#9CA3AF]">
+          Coba ketuk satu-satu ya, ada beberapa hal yang pengen aku akui.
+        </p>
+
+        <div class="mt-9 space-y-4">
+          <!-- Kartu 1 -->
+          <div class="card-item rounded-2xl backdrop-blur-md bg-white/[0.02] border border-white/[0.08] transition-colors duration-200" data-card-id="1">
+            <button type="button" class="card-trigger w-full min-h-[64px] px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A373] rounded-2xl cursor-pointer" aria-expanded="false">
+              <div class="flex items-baseline gap-4 min-w-0">
+                <span class="font-serif text-sm text-[#D4A373]/85 tabular-nums shrink-0">01</span>
+                <span class="font-serif text-lg sm:text-[1.2rem] text-[#F3F4F6] leading-snug">Aku kurang peka</span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="read-label text-xs text-[#9CA3AF]/75 hidden">Terbaca</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron-icon w-4 h-4 text-[#9CA3AF] transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+            </button>
+            <div class="card-panel">
+              <div class="overflow-hidden">
+                <div class="px-5 sm:px-6 pb-6 pt-1 pl-12 sm:pl-14">
+                  <p class="text-[15px] leading-[1.8] text-[#D1D5DB]/90">
+                    Aku sering kelewat hal-hal kecil yang sebenernya penting banget buat kamu. Dari nada suaramu yang berubah, capek yang kamu simpen sendiri, sampai kode kecil pas kamu cuma butuh ditemenin tanpa harus bilang.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kartu 2 -->
+          <div class="card-item rounded-2xl backdrop-blur-md bg-white/[0.02] border border-white/[0.08] transition-colors duration-200" data-card-id="2">
+            <button type="button" class="card-trigger w-full min-h-[64px] px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A373] rounded-2xl cursor-pointer" aria-expanded="false">
+              <div class="flex items-baseline gap-4 min-w-0">
+                <span class="font-serif text-sm text-[#D4A373]/85 tabular-nums shrink-0">02</span>
+                <span class="font-serif text-lg sm:text-[1.2rem] text-[#F3F4F6] leading-snug">Aku terlalu egois</span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="read-label text-xs text-[#9CA3AF]/75 hidden">Terbaca</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron-icon w-4 h-4 text-[#9CA3AF] transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+            </button>
+            <div class="card-panel">
+              <div class="overflow-hidden">
+                <div class="px-5 sm:px-6 pb-6 pt-1 pl-12 sm:pl-14">
+                  <p class="text-[15px] leading-[1.8] text-[#D1D5DB]/90">
+                    Seringnya aku malah sibuk sama pikiranku sendiri. Terlalu pengen dimengerti dan ngerasa paling bener, sampai lupa duduk sebentar buat beneran dengerin apa yang lagi kamu rasain.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kartu 3 -->
+          <div class="card-item rounded-2xl backdrop-blur-md bg-white/[0.02] border border-white/[0.08] transition-colors duration-200" data-card-id="3">
+            <button type="button" class="card-trigger w-full min-h-[64px] px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A373] rounded-2xl cursor-pointer" aria-expanded="false">
+              <div class="flex items-baseline gap-4 min-w-0">
+                <span class="font-serif text-sm text-[#D4A373]/85 tabular-nums shrink-0">03</span>
+                <span class="font-serif text-lg sm:text-[1.2rem] text-[#F3F4F6] leading-snug">Kamu berhak dimengerti</span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="read-label text-xs text-[#9CA3AF]/75 hidden">Terbaca</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron-icon w-4 h-4 text-[#9CA3AF] transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+            </button>
+            <div class="card-panel">
+              <div class="overflow-hidden">
+                <div class="px-5 sm:px-6 pb-6 pt-1 pl-12 sm:pl-14">
+                  <p class="text-[15px] leading-[1.8] text-[#D1D5DB]/90">
+                    Semua rasa kecewa, sedih, atau capekmu itu wajar banget. Kamu nggak lebay kok. Kamu pantes dapet cowok yang mau terus belajar ngertiin perasaan kamu dengan sabar.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p id="cards-progress" class="mt-6 text-xs text-[#9CA3AF]/75 tabular-nums">
+          0 dari 3 catatan udah dibuka
+        </p>
+      </section>
+
+      <div class="h-px w-full bg-white/[0.07]" aria-hidden="true"></div>
+
+      <!-- BAGIAN 3: HARAPAN UNTUK SEGERA BAIKAN -->
+      <!-- [EDIT DISINI] Ubah kutipan harapan jika perlu -->
+      <section class="reveal py-20 sm:py-28">
+        <div class="flex items-center gap-2.5 text-xs tracking-[0.14em] uppercase text-[#9CA3AF]/80 mb-8">
+          <span>03</span><span aria-hidden="true">·</span><span>Harapanku</span>
+        </div>
+
+        <blockquote class="py-2">
+          <p class="font-serif italic font-normal text-[1.35rem] sm:text-[1.65rem] leading-[1.6] text-[#F3F4F6]">
+            “Jujur, aku nggak mau kita lama-lama kayak gini. Aku nyesel banget, aku kecewa sama sikapku sendiri, dan aku pengen kita bisa baikan secepatnya supaya aku bisa langsung nebus semua salahku dan jadi lebih baik buat kamu.”
+          </p>
+        </blockquote>
+
+        <p class="mt-7 text-[15px] sm:text-base leading-[1.8] text-[#9CA3AF]">
+          Aku kangen kita yang baik-baik aja, dan aku siap berubah dari sekarang juga.
+        </p>
+      </section>
+
+      <div class="h-px w-full bg-white/[0.07]" aria-hidden="true"></div>
+
+      <!-- BAGIAN 4: PENUTUP INTERAKTIF -->
+      <section class="reveal pt-20 sm:pt-28 pb-10">
+        <div class="flex items-center gap-2.5 text-xs tracking-[0.14em] uppercase text-[#9CA3AF]/80 mb-5">
+          <span>04</span><span aria-hidden="true">·</span><span>Pilihanmu</span>
+        </div>
+
+        <h2 class="font-serif font-normal text-2xl sm:text-[1.85rem] leading-[1.35] text-[#F3F4F6]">
+          Kalau kamu udah selesai baca,
+        </h2>
+
+        <p class="mt-3 text-sm sm:text-[15px] leading-[1.7] text-[#9CA3AF]">
+          Pilih aja yang paling bikin kamu nyaman sekarang.
+        </p>
+
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <button
+            id="btn-waktu"
+            type="button"
+            class="min-h-[48px] px-5 py-3.5 rounded-xl border border-white/[0.1] bg-white/[0.02] text-[#D1D5DB] hover:bg-white/[0.05] hover:border-white/20 text-sm sm:text-[15px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A373] cursor-pointer whitespace-nowrap"
+          >
+            Aku butuh waktu dulu
+          </button>
+
+          <button
+            id="btn-ngobrol"
+            type="button"
+            class="min-h-[48px] px-5 py-3.5 rounded-xl border border-[#D4A373]/35 bg-[#D4A373]/10 text-[#F3F4F6] hover:bg-[#D4A373]/18 hover:border-[#D4A373]/55 text-sm sm:text-[15px] font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A373] cursor-pointer whitespace-nowrap"
+          >
+            Ayo kita ngobrol
+          </button>
+        </div>
+
+        <!-- Respon: Butuh Waktu -->
+        <div id="respon-waktu" class="hidden mt-6 rounded-2xl bg-white/[0.025] border border-white/[0.08] p-6 sm:p-7" role="status" aria-live="polite">
+          <p class="font-serif text-lg text-[#F3F4F6] mb-2">Nggak apa-apa, ambil waktumu ya.</p>
+          <p class="text-[15px] leading-[1.8] text-[#9CA3AF]">
+            Nggak apa-apa, ambil waktumu. Aku di sini kalau kamu sudah siap cerita. Jangan lupa istirahat ya malam ini.
+          </p>
+        </div>
+
+        <!-- Respon: Ayo Ngobrol + Link WhatsApp -->
+        <div id="respon-ngobrol" class="hidden mt-6 rounded-2xl bg-[#D4A373]/[0.06] border border-[#D4A373]/30 p-6 sm:p-7" role="status" aria-live="polite">
+          <p class="font-serif text-lg text-[#F3F4F6] mb-2">Makasih ya udah mau kasih kesempatan.</p>
+          <p class="text-[15px] leading-[1.8] text-[#D1D5DB]/90 mb-6">
+            Aku siap dengerin semuanya kok, tanpa ngeyel atau bela diri. Kapan pun kamu udah siap, kabarin aja ya.
+          </p>
+          <a
+            id="wa-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 py-3 rounded-xl bg-[#D4A373] text-[#0D0D0F] text-sm font-semibold hover:bg-[#DFB68D] active:scale-[0.98] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3F4F6] whitespace-nowrap"
+          >
+            <span>Chat aku di WhatsApp</span>
+          </a>
+        </div>
+
+        <footer class="mt-20 pt-8 border-t border-white/[0.06] text-sm text-[#9CA3AF]">
+          <p>Dari cowok kamu yang lagi belajar lebih baik.</p>
+        </footer>
+      </section>
+    </main>
+
+    <script>
+      /* =====================================================================
+       * [EDIT DISINI] VARIABEL MUDAH UNTUK NAMA & NOMOR WHATSAPP
+       * ===================================================================== */
+      const NAMA_PACAR = 'Kamu'; // <-- Ganti dengan nama panggilan pacar kamu
+      const NOMOR_WHATSAPP = '6281234567890'; // <-- Ganti dengan nomor WA kamu (format 62..., tanpa '+' atau '0' di depan)
+      const PESAN_WHATSAPP = 'Hai, aku udah baca suratnya. Ayo kita ngobrol pelan-pelan.';
+
+      document.getElementById('nama-pacar-slot').textContent = NAMA_PACAR;
+
+      const cleanWa = NOMOR_WHATSAPP.replace(/[^\d]/g, '');
+      document.getElementById('wa-link').href =
+        'https://wa.me/' + cleanWa + '?text=' + encodeURIComponent(PESAN_WHATSAPP);
+
+      document.getElementById('open-letter-btn').addEventListener('click', () => {
+        document.getElementById('surat-awal').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      /* =====================================================================
+       * INTERAKSI KARTU REFLEKSI
+       * ===================================================================== */
+      const readSet = new Set();
+      document.querySelectorAll('.card-item').forEach((card) => {
+        const trigger = card.querySelector('.card-trigger');
+        const readLabel = card.querySelector('.read-label');
+        trigger.addEventListener('click', () => {
+          const isOpen = card.classList.toggle('open');
+          trigger.setAttribute('aria-expanded', String(isOpen));
+          card.classList.toggle('border-[#D4A373]/35', isOpen);
+          card.classList.toggle('bg-white/[0.045]', isOpen);
+          card.classList.toggle('border-white/[0.08]', !isOpen);
+          card.classList.toggle('bg-white/[0.02]', !isOpen);
+
+          readSet.add(card.dataset.cardId);
+          if (!isOpen && readLabel) readLabel.classList.remove('hidden');
+          else if (readLabel) readLabel.classList.add('hidden');
+
+          const count = readSet.size;
+          document.getElementById('cards-progress').textContent =
+            count === 3
+              ? 'Makasih ya udah mau baca pelan-pelan.'
+              : count + ' dari 3 catatan udah dibuka';
+        });
+      });
+
+      /* =====================================================================
+       * INTERAKSI PILIHAN PENUTUP
+       * ===================================================================== */
+      const btnWaktu = document.getElementById('btn-waktu');
+      const btnNgobrol = document.getElementById('btn-ngobrol');
+      const responWaktu = document.getElementById('respon-waktu');
+      const responNgobrol = document.getElementById('respon-ngobrol');
+
+      btnWaktu.addEventListener('click', () => {
+        responWaktu.classList.remove('hidden');
+        responNgobrol.classList.add('hidden');
+        btnWaktu.classList.add('bg-white/[0.08]', 'border-white/30', 'text-[#F3F4F6]');
+        btnNgobrol.classList.remove('bg-[#D4A373]/20', 'border-[#D4A373]/65');
+      });
+
+      btnNgobrol.addEventListener('click', () => {
+        responNgobrol.classList.remove('hidden');
+        responWaktu.classList.add('hidden');
+        btnNgobrol.classList.add('bg-[#D4A373]/20', 'border-[#D4A373]/65');
+        btnWaktu.classList.remove('bg-white/[0.08]', 'border-white/30', 'text-[#F3F4F6]');
+      });
+
+      /* =====================================================================
+       * SCROLL PROGRESS & REVEAL FADE-IN
+       * ===================================================================== */
+      window.addEventListener(
+        'scroll',
+        () => {
+          const docH = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+          document.getElementById('scroll-progress').style.width = pct + '%';
+        },
+        { passive: true }
+      );
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    </script>
+  </body>
+</html>
